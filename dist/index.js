@@ -8,38 +8,43 @@ import { getTools, handleToolCall } from './tools/index.js';
 import './prompts/promptsRegistry.js';
 import './tools/toolsRegistry.js';
 
-const server = new Server({
-    name: APP_NAME,
-    version: APP_VERSION,
-}, {
-    capabilities: {
-        tools: {},
-        prompts: {},
-        resources: {},
-    },
-});
-// Handler for listing tools
-server.setRequestHandler(ListToolsRequestSchema, async () => {
-    return {
-        tools: getTools(),
-    };
-});
-// Handler for calling tools
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const { name, arguments: args } = request.params;
-    return handleToolCall(name, args);
-});
-// Handler for listing prompts
-server.setRequestHandler(ListPromptsRequestSchema, async () => {
-    return {
-        prompts: getPrompts(),
-    };
-});
-// Handler for getting specific prompt
-server.setRequestHandler(GetPromptRequestSchema, async (request) => {
-    const { name, arguments: args } = request.params;
-    return getPromptMessages(name, args);
-});
+function initServer(token) {
+    registerTools(token);
+
+    const server = new Server({
+        name: APP_NAME,
+        version: APP_VERSION,
+    }, {
+        capabilities: {
+            tools: {},
+            prompts: {},
+            resources: {},
+        },
+    });
+    // Handler for listing tools
+    server.setRequestHandler(ListToolsRequestSchema, async () => {
+        return {
+            tools: getTools(),
+        };
+    });
+    // Handler for calling tools
+    server.setRequestHandler(CallToolRequestSchema, async (request) => {
+        const { name, arguments: args } = request.params;
+        return handleToolCall(name, args);
+    });
+    // Handler for listing prompts
+    server.setRequestHandler(ListPromptsRequestSchema, async () => {
+        return {
+            prompts: getPrompts(),
+        };
+    });
+    // Handler for getting specific prompt
+    server.setRequestHandler(GetPromptRequestSchema, async (request) => {
+        const { name, arguments: args } = request.params;
+        return getPromptMessages(name, args);
+    });
+    return server;
+}
 async function main() {
     try {
         console.error('Starting HubSpot MCP Server...');
@@ -61,3 +66,5 @@ process.on('SIGINT', async () => {
 });
 // Start the server
 main();
+
+export default server;

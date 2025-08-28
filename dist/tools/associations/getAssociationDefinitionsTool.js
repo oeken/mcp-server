@@ -36,7 +36,7 @@ export class AssociationSchemaDefinitionTool extends BaseTool {
     client;
     constructor() {
         super(AssociationSchemaDefinitionSchema, ToolDefinition);
-        this.client = new HubSpotClient();
+        this.client = new HubSpotClient(token);
     }
     async process(args) {
         try {

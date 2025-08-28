@@ -9,7 +9,8 @@ export class BaseTool {
     schema;
     // The tool definition for MCP
     tool;
-    constructor(schema, tool) {
+    accessToken;
+    constructor(schema, tool, accessToken) {
         this.schema = schema;
         this.tool = tool;
     }
