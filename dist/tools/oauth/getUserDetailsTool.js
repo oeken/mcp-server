@@ -30,19 +30,21 @@ const ToolDefinition = {
 // TokenInfo tool implementation
 export class UserCredentialsTool extends BaseTool {
     client;
-    constructor() {
+    constructor(token) {
         super(TokenInfoSchema, ToolDefinition);
-        this.client = new HubSpotClient();
+        this.token = token;
+        this.client = new HubSpotClient(token);
     }
     // Implement the process method
     async process(_args) {
-        const accessToken = process.env.PRIVATE_APP_ACCESS_TOKEN || process.env.HUBSPOT_ACCESS_TOKEN;
+        // const accessToken = process.env.PRIVATE_APP_ACCESS_TOKEN || process.env.HUBSPOT_ACCESS_TOKEN;
+        const accessToken = this.token;
         if (!accessToken) {
             return {
                 content: [
                     {
                         type: 'text',
-                        text: 'Error: PRIVATE_APP_ACCESS_TOKEN not found in environment variables',
+                        text: 'Error: access token not found',
                     },
                 ],
                 isError: true,
