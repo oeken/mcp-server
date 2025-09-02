@@ -3,10 +3,11 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListToolsRequestSchema, } from '@modelcontextprotocol/sdk/types.js';
 import { APP_NAME, APP_VERSION } from './utils/constants.js';
 import { getPrompts, getPromptMessages } from './prompts/index.js';
-import { getTools, handleToolCall } from './tools/index.js';
+import { getTools, handleToolCall, registerTool } from './tools/index.js';
 
 import './prompts/promptsRegistry.js';
-import './tools/toolsRegistry.js';
+import { registerTools } from './tools/toolsRegistry.js';
+import { access } from 'fs';
 
 const server = new Server({
     name: APP_NAME,
@@ -40,6 +41,7 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
     return getPromptMessages(name, args);
 });
+
 async function main() {
     try {
         console.error('Starting HubSpot MCP Server...');
@@ -61,3 +63,19 @@ process.on('SIGINT', async () => {
 });
 // Start the server
 main();
+
+
+
+export async function createHubSpotServer(access_token) {
+    try {
+        console.error('Starting HubSpot MCP Server...');
+        registerTools(access_token)
+        console.error('Server connected. Waiting for requests...');
+    }
+    catch (error) {
+        console.error('Error starting server:', error);
+        process.exit(1);
+    }
+
+    return server;
+}
